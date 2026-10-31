@@ -38,6 +38,23 @@ Then open http://localhost:8501.
 
 Database storage is optional. To enable it, copy `config/secrets.example.env` to `.env`, fill in your PostgreSQL details, set `ENABLE_DATABASE=true`, and run `python scripts/init_database.py`.
 
+## Testing
+
+```bash
+PYTHONPATH=src python -m unittest discover -s tests -v
+```
+
+The tests check the models against values that are known to be right, not against the code's own output:
+
+- **Black-Scholes:** prices match Hull's textbook example (S=42, K=40, r=10%, σ=20%, six months: call 4.76, put 0.81), put-call parity holds across a grid of prices, expiries and volatilities, and an expired option is worth its payoff.
+- **Greeks:** call delta equals N(d1), put delta equals call delta minus one, and vega matches the price change from a small volatility bump.
+- **Implied volatility:** recovers the volatility that produced a price, for calls and puts from 10% to 90% volatility.
+- **Risk:** historical VaR and CVaR on a series with known percentiles, and maximum drawdown on hand-worked price paths.
+
+Writing the drawdown tests found two bugs: the calculation dropped the first price, so a fall from day one was missed or crashed, and a series that only rose crashed instead of returning zero. Both are fixed and covered.
+
+CI runs the tests on every push.
+
 ## Limitations (read before trusting any number)
 
 - **Data:** yfinance data is free and convenient but can be delayed, adjusted or occasionally wrong. It is not a professional data feed.
@@ -52,5 +69,5 @@ Implementing the models myself made their assumptions concrete: where each one b
 ## Next
 
 - Add transaction costs and walk-forward (out-of-sample) testing to the pairs backtest
-- Add tests for the analytics module against known reference values
+- Extend the reference tests to portfolio optimisation, Monte Carlo and pairs trading
 - Volatility models that change over time (e.g. GARCH)
