@@ -93,8 +93,8 @@ class RiskAnalytics:
         Returns:
             Dictionary with max drawdown metrics
         """
-        # Calculate cumulative returns
-        cumulative = (1 + prices.pct_change()).cumprod()
+        # Growth relative to the first price, so a peak on day one counts
+        cumulative = prices / prices.iloc[0]
 
         # Calculate running maximum
         running_max = cumulative.expanding().max()
@@ -108,11 +108,11 @@ class RiskAnalytics:
         max_dd_trough = drawdown.idxmin()
 
         # Find drawdown start (peak before the trough)
-        max_dd_start = cumulative[:max_dd_trough].idxmax()
+        max_dd_start = cumulative.loc[:max_dd_trough].idxmax()
 
         # Find drawdown end (first time it hits peak again after the trough)
-        peak_value = running_max[max_dd_trough]
-        after_trough = cumulative[max_dd_trough:]
+        peak_value = running_max.loc[max_dd_trough]
+        after_trough = cumulative.loc[max_dd_trough:]
         recovery = after_trough[after_trough >= peak_value]
 
         if not recovery.empty:
