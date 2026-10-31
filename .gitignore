@@ -46,3 +46,5 @@ Thumbs.db
 # Build metadata and tool output
 *.egg-info/
 flake8_output.txt
+
+docs/RESEARCH_TOOL_BRIEF.md
